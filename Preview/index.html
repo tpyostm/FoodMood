@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodMood SwiftUI Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="phone">
+    <div class="blob blob-pink"></div>
+    <div class="blob blob-mint"></div>
+
+    <section class="screen">
+      <header class="top-row">
+        <span class="pill">WHAT TO EAT?</span>
+        <span class="pill butter">☰</span>
+      </header>
+
+      <section class="hero">
+        <h1>วันนี้กินอะไรดี?</h1>
+        <p>Pick a playful mode and let one phone help everyone decide faster.</p>
+      </section>
+
+      <section class="illustration-card" aria-label="Soft illustration of a cozy food choice scene">
+        <div class="art-tile tile-window"><span></span><i></i><b></b></div>
+        <div class="art-tile tile-table"><span></span><i></i><b></b></div>
+        <div class="art-tile tile-street"><span></span><i></i><b></b></div>
+        <div class="art-tile tile-bowl"><span></span><i></i><b>🍜</b></div>
+      </section>
+
+      <section class="modes">
+        <h2>Choose your mood</h2>
+
+        <button class="mode-card butter-card" data-mode="solo">
+          <span class="emoji">🍳</span>
+          <span>
+            <strong>Solo Mode</strong>
+            <b>ฉายเดี่ยว</b>
+            <small>Tap once and let the app pick a menu for you.</small>
+          </span>
+          <i>›</i>
+        </button>
+
+        <button class="mode-card pink-card" data-mode="couple">
+          <span class="emoji">💞</span>
+          <span>
+            <strong>Couple Mode</strong>
+            <b>คู่รัก</b>
+            <small>Take turns swiping food cards on one device until you match.</small>
+          </span>
+          <i>›</i>
+        </button>
+
+        <button class="mode-card mint-card" data-mode="group">
+          <span class="emoji">🎡</span>
+          <span>
+            <strong>Group Mode</strong>
+            <b>แก๊งเพื่อน / ครอบครัว</b>
+            <small>Pass the phone around, collect picks, then spin the roulette.</small>
+          </span>
+          <i>›</i>
+        </button>
+      </section>
+
+      <section class="food-library">
+        <div class="library-head">
+          <h2>Mock menu library</h2>
+          <span>Ready for Step 2</span>
+        </div>
+        <div class="food-grid">
+          <span>🍳 กะเพราไข่ดาว</span>
+          <span>🥘 ชาบู</span>
+          <span>🌶️ ส้มตำ</span>
+          <span>🍜 ราเมง</span>
+          <span>🍚 ข้าวหน้าเนื้อ</span>
+          <span>🍗 ไก่ทอดเกาหลี</span>
+          <span>🍕 พิซซ่า</span>
+          <span>🥓 หมูกระทะ</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
