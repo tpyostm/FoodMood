@@ -17,6 +17,8 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     header
 
+                    decisionKitSection
+
                     modeSection
 
                     foodPreviewSection
@@ -84,6 +86,59 @@ struct HomeScreen: View {
                 )
             }
         }
+    }
+
+    private var decisionKitSection: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack {
+                Text("Decision kit")
+                    .font(AppTypography.headline)
+                    .foregroundStyle(AppColors.cocoa)
+
+                Spacer()
+
+                SoftPill(text: "less debating", icon: "sparkles", background: AppColors.white.opacity(0.82))
+            }
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: AppSpacing.sm) {
+                decisionMetric("Mood", value: "8 filters", icon: "face.smiling")
+                decisionMetric("Budget", value: "3 tiers", icon: "banknote")
+                decisionMetric("Solo", value: "avoid repeats", icon: "shuffle")
+                decisionMetric("Maps", value: "nearby search", icon: "map.fill")
+            }
+        }
+        .padding(AppSpacing.md)
+        .background(AppColors.paper.opacity(0.78), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(AppColors.cocoa.opacity(0.08), lineWidth: 1)
+        }
+    }
+
+    private func decisionMetric(_ title: String, value: String, icon: String) -> some View {
+        HStack(spacing: AppSpacing.sm) {
+            Image(systemName: icon)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(AppColors.cocoa)
+                .frame(width: 30, height: 30)
+                .background(AppColors.butter.opacity(0.7), in: Circle())
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.cocoaSoft)
+
+                Text(value)
+                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                    .foregroundStyle(AppColors.cocoa)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(AppSpacing.sm)
+        .background(AppColors.white.opacity(0.62), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var foodPreviewSection: some View {

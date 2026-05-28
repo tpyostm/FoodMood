@@ -1,13 +1,27 @@
 const foods = [
-  { name: "กะเพราไข่ดาว", emoji: "🍳", category: "Thai", tags: ["quick", "comfort", "classic"], color: "#f6de74" },
-  { name: "ชาบู", emoji: "🥘", category: "Comfort", tags: ["sharing", "warm", "group"], color: "#a5e7b0" },
-  { name: "ส้มตำ", emoji: "🌶️", category: "Spicy", tags: ["spicy", "fresh", "thai"], color: "#f4a6c9" },
-  { name: "ราเมง", emoji: "🍜", category: "Japanese", tags: ["warm", "noodle", "cozy"], color: "#8cd8cb" },
-  { name: "ข้าวหน้าเนื้อ", emoji: "🍚", category: "Japanese", tags: ["rice", "savory", "full"], color: "#f5b078" },
-  { name: "ไก่ทอดเกาหลี", emoji: "🍗", category: "Korean", tags: ["crispy", "sharing", "sauce"], color: "#f6de74" },
-  { name: "พิซซ่า", emoji: "🍕", category: "Western", tags: ["party", "cheesy", "easy"], color: "#a5e7b0" },
-  { name: "หมูกระทะ", emoji: "🥓", category: "Comfort", tags: ["group", "grill", "fun"], color: "#f4a6c9" },
+  { name: "กะเพราไข่ดาว", emoji: "🍳", category: "Thai", tags: ["quick", "comfort", "classic"], budget: "ประหยัด", serving: "กินคนเดียว", note: "เร็ว อิ่ม คุ้นเคย และเหมาะกับวันที่ไม่อยากคิดเยอะ", keywords: ["กะเพรา", "อาหารตามสั่ง", "Thai food"], color: "#f6de74" },
+  { name: "ชาบู", emoji: "🥘", category: "Comfort", tags: ["sharing", "warm", "group"], budget: "จัดเต็ม", serving: "กินหลายคน", note: "ดีเวลามีหลายคน เพราะทุกคนเลือกของที่ชอบลงหม้อได้", keywords: ["ชาบู", "hot pot", "shabu"], color: "#a5e7b0" },
+  { name: "ส้มตำ", emoji: "🌶️", category: "Spicy", tags: ["spicy", "fresh", "thai"], budget: "ประหยัด", serving: "กินสองคน", note: "รสจัด สด และตัดเลี่ยน เหมาะกับวันที่อยากตื่นตัว", keywords: ["ส้มตำ", "อาหารอีสาน", "papaya salad"], color: "#f4a6c9" },
+  { name: "ราเมง", emoji: "🍜", category: "Japanese", tags: ["warm", "noodle", "cozy"], budget: "กลาง ๆ", serving: "กินคนเดียว", note: "ซุปอุ่น ๆ ช่วยให้มื้อเดี่ยวรู้สึกเป็นมื้อจริงขึ้น", keywords: ["ราเมง", "ramen", "Japanese noodle"], color: "#8cd8cb" },
+  { name: "ข้าวหน้าเนื้อ", emoji: "🍚", category: "Japanese", tags: ["rice", "savory", "full"], budget: "กลาง ๆ", serving: "กินคนเดียว", note: "จานเดียวจบ เหมาะกับตอนหิวมากและอยากได้โปรตีนแน่น ๆ", keywords: ["ข้าวหน้าเนื้อ", "gyudon", "Japanese rice bowl"], color: "#f5b078" },
+  { name: "ไก่ทอดเกาหลี", emoji: "🍗", category: "Korean", tags: ["crispy", "sharing", "sauce"], budget: "กลาง ๆ", serving: "กินสองคน", note: "กรอบ ซอสชัด แชร์ง่าย และเข้ากับวันที่อยากกินอะไรสนุก ๆ", keywords: ["ไก่ทอดเกาหลี", "Korean fried chicken"], color: "#f6de74" },
+  { name: "พิซซ่า", emoji: "🍕", category: "Western", tags: ["party", "cheesy", "easy"], budget: "จัดเต็ม", serving: "กินหลายคน", note: "สั่งง่าย แบ่งง่าย เหมาะกับกลุ่มที่รสนิยมต่างกัน", keywords: ["พิซซ่า", "pizza"], color: "#a5e7b0" },
+  { name: "หมูกระทะ", emoji: "🥓", category: "Comfort", tags: ["group", "grill", "fun"], budget: "จัดเต็ม", serving: "กินหลายคน", note: "เป็นมื้อกิจกรรม เหมาะกับวันที่อยากคุยยาว ๆ มากกว่ากินเร็ว", keywords: ["หมูกระทะ", "grill buffet", "bbq"], color: "#f4a6c9" },
 ];
+
+const moods = [
+  { key: "quick", label: "เร็ว ๆ" },
+  { key: "comfort", label: "คอมฟอร์ต" },
+  { key: "spicy", label: "เผ็ดแซ่บ" },
+  { key: "fresh", label: "สดชื่น" },
+  { key: "sharing", label: "กินด้วยกัน" },
+  { key: "cozy", label: "อุ่น ๆ" },
+  { key: "crispy", label: "กรอบ" },
+  { key: "full", label: "อิ่มหนัก" },
+];
+
+const budgets = ["ประหยัด", "กลาง ๆ", "จัดเต็ม"];
+const radiuses = [1, 3, 5, 10];
 
 const app = document.querySelector(".screen");
 
@@ -28,9 +42,21 @@ let group = {
   rotation: 0,
 };
 
+let soloState = {
+  mood: null,
+  budget: null,
+  selected: null,
+  recent: [],
+};
+
+let mapState = {
+  radius: 3,
+};
+
 function shell(content) {
   app.innerHTML = content;
   bindGlobalButtons();
+  bindPressFeedback();
 }
 
 function home() {
@@ -50,6 +76,19 @@ function home() {
       <div class="art-tile tile-table"><span></span><i></i><b></b></div>
       <div class="art-tile tile-street"><span></span><i></i><b></b></div>
       <div class="art-tile tile-bowl"><span></span><i></i><b>🍜</b></div>
+    </section>
+
+    <section class="decision-kit">
+      <div class="library-head">
+        <h2>Decision kit</h2>
+        <span>less debating</span>
+      </div>
+      <div class="kit-grid">
+        ${kitItem("Mood", "8 filters", "☺")}
+        ${kitItem("Budget", "3 tiers", "฿")}
+        ${kitItem("Solo", "avoid repeats", "↻")}
+        ${kitItem("Maps", "nearby search", "⌖")}
+      </div>
     </section>
 
     <section class="modes">
@@ -109,37 +148,181 @@ function bindGlobalButtons() {
   });
 }
 
-function randomFood() {
-  return foods[Math.floor(Math.random() * foods.length)];
+function kitItem(title, value, icon) {
+  return `
+    <div class="kit-item">
+      <span>${icon}</span>
+      <b>${title}</b>
+      <small>${value}</small>
+    </div>
+  `;
 }
 
-function solo(selected = null, rolling = false) {
-  const food = selected || null;
+function bindPressFeedback() {
+  document.querySelectorAll("button").forEach((button) => {
+    if (button.dataset.pressBound) return;
+    button.dataset.pressBound = "true";
+
+    const release = () => button.classList.remove("is-pressed");
+
+    button.addEventListener("pointerdown", () => {
+      if (button.disabled) return;
+      button.classList.add("is-pressed");
+    });
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("pointerleave", release);
+    button.addEventListener("blur", release);
+  });
+}
+
+function filteredSoloFoods() {
+  return foods.filter((food) => {
+    const moodMatches = soloState.mood ? food.tags.includes(soloState.mood) : true;
+    const budgetMatches = soloState.budget ? food.budget === soloState.budget : true;
+    return moodMatches && budgetMatches;
+  });
+}
+
+function randomFrom(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function solo(rolling = false) {
+  const food = soloState.selected;
+  const matches = filteredSoloFoods();
   shell(`
     ${backButton()}
     <section class="play-screen solo-screen">
       <h1>Solo Mode</h1>
-      <p>Tap once and let the app decide your meal mood.</p>
-      <div class="result-card" style="background:${food?.color || "#ffffff"}">
-        <div class="result-emoji ${rolling ? "rolling" : ""}">${food?.emoji || "🎲"}</div>
-        <h2>${food?.name || "Tap to random"}</h2>
-        <p>${food?.category || "Let FoodMood pick from the menu library."}</p>
+      <p>Pick a mood and budget first, then FoodMood chooses from a smarter shortlist.</p>
+      <div class="filter-panel">
+        <div class="library-head">
+          <h2>Decision filters</h2>
+          <span>${matches.length} matches</span>
+        </div>
+        <small>Mood</small>
+        <div class="chip-row">
+          ${filterButton("mood", "", "อะไรก็ได้", soloState.mood === null)}
+          ${moods.map(mood => filterButton("mood", mood.key, mood.label, soloState.mood === mood.key)).join("")}
+        </div>
+        <small>Budget</small>
+        <div class="chip-row">
+          ${filterButton("budget", "", "ทุกงบ", soloState.budget === null)}
+          ${budgets.map(budget => filterButton("budget", budget, budget, soloState.budget === budget)).join("")}
+        </div>
       </div>
-      <button class="primary-button" id="randomButton">${rolling ? "Rolling..." : "Random now"}</button>
-      ${food ? `<div class="tag-row">${food.tags.map(tag => `<span>${tag}</span>`).join("")}</div>` : ""}
+      <div class="result-card" style="background:${food?.color || "#f6de74"}">
+        <div class="result-emoji ${rolling ? "rolling" : ""}">${food?.emoji || (matches.length ? "🎲" : "🫙")}</div>
+        <h2>${food?.name || (matches.length ? "Ready to decide" : "No menu fits yet")}</h2>
+        <p>${food?.category || (matches.length ? "FoodMood will avoid the last few picks when it can." : "Try loosening one filter so the shortlist has room to breathe.")}</p>
+      </div>
+      <button class="primary-button" id="randomButton" ${matches.length === 0 ? "disabled" : ""}>${rolling ? "Rolling..." : `Pick from ${matches.length} menus`}</button>
+      ${food ? `
+        <div class="why-card">
+          <strong>Why this fits</strong>
+          <p>${food.note}</p>
+          <div class="tag-row">
+            <span>${food.budget}</span>
+            <span>${food.serving}</span>
+            ${food.tags.map(tag => `<span>${tag}</span>`).join("")}
+          </div>
+        </div>
+        <div class="nearby-card">
+          <div class="library-head">
+            <h2>Find nearby</h2>
+            <span>${mapState.radius} km</span>
+          </div>
+          <p>Open Google Maps with this food type and your preferred search radius.</p>
+          <div class="chip-row">
+            ${radiuses.map(radius => radiusButton(radius)).join("")}
+          </div>
+          <a class="map-button" href="${googleMapsUrl(food)}" target="_blank" rel="noopener">
+            <span>⌖</span>
+            Open Maps
+            <b>${mapState.radius} km</b>
+          </a>
+        </div>
+      ` : ""}
     </section>
   `);
 
+  document.querySelectorAll("[data-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      const type = button.dataset.filter;
+      const value = button.dataset.value || null;
+      if (type === "mood") soloState.mood = value;
+      if (type === "budget") soloState.budget = value;
+      soloState.selected = null;
+      solo(false);
+    });
+  });
+
+  document.querySelectorAll("[data-radius]").forEach(button => {
+    button.addEventListener("click", () => {
+      mapState.radius = Number(button.dataset.radius);
+      solo(false);
+    });
+  });
+
   document.querySelector("#randomButton").addEventListener("click", () => {
+    if (matches.length === 0) return;
     let count = 0;
     const interval = setInterval(() => {
-      solo(randomFood(), true);
+      soloState.selected = randomFrom(filteredSoloFoods());
+      solo(true);
       count += 1;
       if (count > 10) {
         clearInterval(interval);
-        solo(randomFood(), false);
+        const fresh = filteredSoloFoods().filter(food => !soloState.recent.includes(food.name));
+        const candidates = fresh.length ? fresh : filteredSoloFoods();
+        soloState.selected = randomFrom(candidates);
+        soloState.recent = [...soloState.recent, soloState.selected.name].slice(-3);
+        solo(false);
       }
     }, 80);
+  });
+}
+
+function filterButton(type, value, label, active) {
+  return `<button class="filter-chip ${active ? "active" : ""}" data-filter="${type}" data-value="${value}">${label}</button>`;
+}
+
+function radiusButton(radius) {
+  return `<button class="filter-chip ${mapState.radius === radius ? "active" : ""}" data-radius="${radius}">${radius} km</button>`;
+}
+
+function googleMapsUrl(food) {
+  const query = `${food.keywords.join(" ")} near me within ${mapState.radius} km`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+function nearbyCard(food, copy = "Open Google Maps with this food type and your preferred search radius.") {
+  return `
+    <div class="nearby-card">
+      <div class="library-head">
+        <h2>Find nearby</h2>
+        <span>${mapState.radius} km</span>
+      </div>
+      <p>${copy}</p>
+      <div class="chip-row">
+        ${radiuses.map(radius => radiusButton(radius)).join("")}
+      </div>
+      <a class="map-button" href="${googleMapsUrl(food)}" target="_blank" rel="noopener">
+        <span>⌖</span>
+        Open Maps
+        <b>${mapState.radius} km</b>
+      </a>
+    </div>
+  `;
+}
+
+function bindRadiusButtons(render) {
+  document.querySelectorAll("[data-radius]").forEach(button => {
+    button.addEventListener("click", () => {
+      mapState.radius = Number(button.dataset.radius);
+      render();
+    });
   });
 }
 
@@ -154,9 +337,11 @@ function coupleScreen() {
           <h2>${couple.match.name}</h2>
           <p>${couple.match.category}</p>
         </div>
+        ${nearbyCard(couple.match, "Both of you matched this menu. Pick a radius and open nearby restaurants.")}
         <button class="primary-button" id="coupleRestart">Play again</button>
       </section>
     `);
+    bindRadiusButtons(coupleScreen);
     document.querySelector("#coupleRestart").addEventListener("click", () => {
       couple = { index: 0, turn: 1, p1: new Set(), p2: new Set(), match: null };
       coupleScreen();
@@ -267,8 +452,8 @@ function chooseCouple(liked) {
     coupleScreen();
     return;
   }
+  if (couple.turn === 2) couple.index += 1;
   couple.turn = couple.turn === 1 ? 2 : 1;
-  couple.index += 1;
   coupleScreen();
 }
 
@@ -363,26 +548,44 @@ function rouletteCandidates() {
     .filter(Boolean);
 }
 
+function weightedRouletteCandidates() {
+  return Object.values(group.playerPicks).flat()
+    .map(name => foods.find(food => food.name === name))
+    .filter(Boolean);
+}
+
+function voteCount(foodName) {
+  return Object.values(group.playerPicks).flat().filter(name => name === foodName).length;
+}
+
 function groupRoulette(winner = null) {
   const candidates = rouletteCandidates();
+  const weightedCandidates = weightedRouletteCandidates();
   shell(`
     ${backButton()}
     <section class="play-screen">
       <h1>Group Roulette</h1>
-      <p>${group.playerCount} players picked ${candidates.length} menus.</p>
+      <p>${group.playerCount} players picked ${candidates.length} menus. More votes now mean better odds.</p>
       <div class="roulette" style="transform:rotate(${group.rotation}deg)">
         ${candidates.map((food, index) => `<span style="--turn:${index * (360 / Math.max(candidates.length, 1))}deg">${food.emoji}</span>`).join("")}
         <b>🎡</b>
       </div>
-      ${winner ? `<div class="winner-card">Tonight's pick: <strong>${winner.emoji} ${winner.name}</strong></div>` : ""}
+      ${winner ? `
+        <div class="winner-card">Tonight's pick: <strong>${winner.emoji} ${winner.name}</strong><small>${voteCount(winner.name)} vote${voteCount(winner.name) === 1 ? "" : "s"} helped this win</small></div>
+        ${nearbyCard(winner, "This is the table pick. Choose a search radius and open nearby restaurants.")}
+      ` : ""}
       <button class="primary-button" id="spinButton" ${candidates.length < 2 ? "disabled" : ""}>Spin the table</button>
       <button class="secondary-button" id="restartGroup">Start over</button>
     </section>
   `);
 
+  if (winner) {
+    bindRadiusButtons(() => groupRoulette(winner));
+  }
+
   document.querySelector("#spinButton").addEventListener("click", () => {
     group.rotation += 1440 + Math.floor(Math.random() * 420);
-    const winner = candidates[Math.floor(Math.random() * candidates.length)];
+    const winner = randomFrom(weightedCandidates);
     groupRoulette(winner);
   });
   document.querySelector("#restartGroup").addEventListener("click", () => {

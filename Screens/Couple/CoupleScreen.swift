@@ -8,25 +8,28 @@ struct CoupleScreen: View {
     @State private var turn: CoupleTurn = .playerOne
     @State private var dragOffset: CGSize = .zero
     @State private var matchedFood: FoodItem?
+    @State private var selectedRadius: NearbyRadius = .three
 
     var body: some View {
         ZStack {
             AppColors.cream.ignoresSafeArea()
 
-            VStack(spacing: AppSpacing.lg) {
-                header
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: AppSpacing.lg) {
+                    header
 
-                if let matchedFood {
-                    matchView(food: matchedFood)
-                } else if currentIndex < foods.count {
-                    swipeCard(food: foods[currentIndex])
-                } else {
-                    noMatchView
+                    if let matchedFood {
+                        matchView(food: matchedFood)
+                    } else if currentIndex < foods.count {
+                        swipeCard(food: foods[currentIndex])
+                    } else {
+                        noMatchView
+                    }
+
+                    helperText
                 }
-
-                helperText
+                .padding(AppSpacing.lg)
             }
-            .padding(AppSpacing.lg)
         }
         .navigationTitle("คู่รัก")
         .navigationBarTitleDisplayMode(.inline)
@@ -144,6 +147,8 @@ struct CoupleScreen: View {
                     .padding(.vertical, AppSpacing.md)
                     .background(AppColors.cocoa, in: Capsule())
             }
+
+            nearbyPanel(for: food)
         }
         .frame(maxWidth: .infinity, minHeight: 360)
         .padding(AppSpacing.xl)
@@ -213,10 +218,82 @@ struct CoupleScreen: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
             withAnimation(.spring(response: 0.36, dampingFraction: 0.78)) {
                 dragOffset = .zero
-                currentIndex += 1
+                if turn == .playerTwo {
+                    currentIndex += 1
+                }
                 turn.toggle()
             }
         }
+    }
+
+    private func nearbyPanel(for food: FoodItem) -> some View {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Find nearby")
+                        .font(AppTypography.headline)
+                        .foregroundStyle(AppColors.cocoa)
+
+                    Text("Open Google Maps for places that match this result.")
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.cocoaSoft)
+                }
+
+                Spacer()
+
+                Image(systemName: "map.fill")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(AppColors.cocoa)
+                    .frame(width: 42, height: 42)
+                    .background(AppColors.butter.opacity(0.72), in: Circle())
+            }
+
+            HStack(spacing: AppSpacing.sm) {
+                ForEach(NearbyRadius.allCases) { radius in
+                    radiusChip(radius)
+                }
+            }
+
+            Link(destination: googleMapsURL(for: food)) {
+                HStack {
+                    Image(systemName: "location.magnifyingglass")
+                    Text("Open Maps")
+                    Spacer()
+                    Text(selectedRadius.title)
+                }
+                .font(AppTypography.headline)
+                .foregroundStyle(AppColors.white)
+                .padding(.horizontal, AppSpacing.lg)
+                .padding(.vertical, AppSpacing.md)
+                .background(AppColors.cocoa, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(AppSpacing.md)
+        .background(AppColors.paper, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(AppColors.cocoa.opacity(0.1), lineWidth: 1)
+        }
+    }
+
+    private func radiusChip(_ radius: NearbyRadius) -> some View {
+        BouncyButton {
+            selectedRadius = radius
+        } label: {
+            Text(radius.title)
+                .font(AppTypography.caption)
+                .foregroundStyle(selectedRadius == radius ? AppColors.white : AppColors.cocoa)
+                .padding(.horizontal, AppSpacing.md)
+                .padding(.vertical, AppSpacing.sm)
+                .background(selectedRadius == radius ? AppColors.cocoa : AppColors.white.opacity(0.82), in: Capsule())
+        }
+    }
+
+    private func googleMapsURL(for food: FoodItem) -> URL {
+        let query = "\(food.searchKeywords.joined(separator: " ")) near me \(selectedRadius.mapPhrase)"
+        let encodedQuery = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? food.name
+        return URL(string: "https://www.google.com/maps/search/?api=1&query=\(encodedQuery)")!
     }
 
     private func reset() {

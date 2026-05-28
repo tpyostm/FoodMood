@@ -5,6 +5,7 @@ struct BouncyButton<Label: View>: View {
     @ViewBuilder let label: () -> Label
 
     @State private var isPressed = false
+    @State private var isHovering = false
 
     init(action: @escaping () -> Void, @ViewBuilder label: @escaping () -> Label) {
         self.action = action
@@ -25,11 +26,17 @@ struct BouncyButton<Label: View>: View {
             }
         } label: {
             label()
-                .scaleEffect(isPressed ? 0.94 : 1)
-                .rotationEffect(.degrees(isPressed ? -0.8 : 0))
-                .animation(.spring(response: 0.28, dampingFraction: 0.52), value: isPressed)
+                .scaleEffect(isPressed ? 0.96 : (isHovering ? 1.015 : 1))
+                .brightness(isHovering ? 0.018 : 0)
+                .shadow(color: AppColors.shadow.opacity(isHovering ? 0.95 : 0), radius: isHovering ? 10 : 0, y: isHovering ? 6 : 0)
+                .rotationEffect(.degrees(isPressed ? -0.45 : 0))
+                .animation(.spring(response: 0.28, dampingFraction: 0.68), value: isPressed)
+                .animation(.easeOut(duration: 0.16), value: isHovering)
         }
         .buttonStyle(.plain)
+        .onHover { hovering in
+            isHovering = hovering
+        }
         .sensoryFeedback(.impact(weight: .light), trigger: isPressed)
     }
 }

@@ -10,6 +10,7 @@ struct GroupScreen: View {
     @State private var rotation: Double = 0
     @State private var winner: FoodItem?
     @State private var isSpinning = false
+    @State private var selectedRadius: NearbyRadius = .three
 
     var body: some View {
         ZStack {
@@ -148,8 +149,9 @@ struct GroupScreen: View {
 
             if let winner {
                 winnerCard(food: winner)
+                nearbyPanel(for: winner)
             } else {
-                Text("All picks are ready. Spin the table!")
+                Text("Menus with more votes get a better chance, but the table still gets a little surprise.")
                     .font(AppTypography.body)
                     .foregroundStyle(AppColors.cocoaSoft)
                     .multilineTextAlignment(.center)
@@ -204,7 +206,7 @@ struct GroupScreen: View {
             }
         }
         .padding(AppSpacing.md)
-        .background(food.color.opacity(0.9), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(AppColors.white.opacity(0.58), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var roulette: some View {
@@ -231,7 +233,7 @@ struct GroupScreen: View {
                 Text("🎡")
                     .font(.system(size: 54))
 
-                Text("\(rouletteFoods.count) picks")
+                Text("\(rouletteFoods.count) menus • \(weightedRouletteFoods.count) votes")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.cocoaSoft)
             }
@@ -252,6 +254,10 @@ struct GroupScreen: View {
             Text("\(food.emoji) \(food.name)")
                 .font(AppTypography.title)
                 .foregroundStyle(AppColors.cocoa)
+
+            Text("\(voteCount(for: food)) vote\(voteCount(for: food) == 1 ? "" : "s") helped this win")
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.cocoaSoft)
         }
         .padding(AppSpacing.lg)
         .frame(maxWidth: .infinity)
@@ -269,6 +275,10 @@ struct GroupScreen: View {
 
     private var rouletteFoods: [FoodItem] {
         Array(Set(playerPicks.values.flatMap { $0 }))
+    }
+
+    private var weightedRouletteFoods: [FoodItem] {
+        playerPicks.values.flatMap { $0 }
     }
 
     private var segmentAngle: Double {
@@ -306,7 +316,7 @@ struct GroupScreen: View {
         isSpinning = true
         winner = nil
 
-        let target = rouletteFoods.randomElement()
+        let target = weightedRouletteFoods.randomElement() ?? rouletteFoods.randomElement()
         let extraTurns = Double(Int.random(in: 4...7)) * 360
 
         withAnimation(.spring(response: 1.1, dampingFraction: 0.72)) {
@@ -319,6 +329,80 @@ struct GroupScreen: View {
                 isSpinning = false
             }
         }
+    }
+
+    private func voteCount(for food: FoodItem) -> Int {
+        weightedRouletteFoods.filter { $0.id == food.id }.count
+    }
+
+    private func nearbyPanel(for food: FoodItem) -> some View {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Find nearby")
+                        .font(AppTypography.headline)
+                        .foregroundStyle(AppColors.cocoa)
+
+                    Text("Open Google Maps for the winning menu.")
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.cocoaSoft)
+                }
+
+                Spacer()
+
+                Image(systemName: "map.fill")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(AppColors.cocoa)
+                    .frame(width: 42, height: 42)
+                    .background(AppColors.butter.opacity(0.72), in: Circle())
+            }
+
+            HStack(spacing: AppSpacing.sm) {
+                ForEach(NearbyRadius.allCases) { radius in
+                    radiusChip(radius)
+                }
+            }
+
+            Link(destination: googleMapsURL(for: food)) {
+                HStack {
+                    Image(systemName: "location.magnifyingglass")
+                    Text("Open Maps")
+                    Spacer()
+                    Text(selectedRadius.title)
+                }
+                .font(AppTypography.headline)
+                .foregroundStyle(AppColors.white)
+                .padding(.horizontal, AppSpacing.lg)
+                .padding(.vertical, AppSpacing.md)
+                .background(AppColors.cocoa, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(AppSpacing.md)
+        .background(AppColors.paper, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(AppColors.cocoa.opacity(0.1), lineWidth: 1)
+        }
+    }
+
+    private func radiusChip(_ radius: NearbyRadius) -> some View {
+        BouncyButton {
+            selectedRadius = radius
+        } label: {
+            Text(radius.title)
+                .font(AppTypography.caption)
+                .foregroundStyle(selectedRadius == radius ? AppColors.white : AppColors.cocoa)
+                .padding(.horizontal, AppSpacing.md)
+                .padding(.vertical, AppSpacing.sm)
+                .background(selectedRadius == radius ? AppColors.cocoa : AppColors.white.opacity(0.82), in: Capsule())
+        }
+    }
+
+    private func googleMapsURL(for food: FoodItem) -> URL {
+        let query = "\(food.searchKeywords.joined(separator: " ")) near me \(selectedRadius.mapPhrase)"
+        let encodedQuery = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? food.name
+        return URL(string: "https://www.google.com/maps/search/?api=1&query=\(encodedQuery)")!
     }
 
     private func reset() {
